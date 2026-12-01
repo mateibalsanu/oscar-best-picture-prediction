@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Predicting Academy Award Best Picture Winners | VUB Advanced Math</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --border: #2a2f3a;
+      --gold: #d4af37;
+      --gold-dim: #9e8125;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(180deg, #1a1710 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 1.5rem 3rem;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 0.85rem;
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      color: var(--gold);
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      max-width: 820px;
+      margin: 0 auto 0.75rem;
+    }
+    .subtitle {
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.05rem;
+    }
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .btn-primary { background: var(--gold); color: #111; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn:hover { opacity: 0.88; }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    section { margin-bottom: 3rem; }
+    h2 {
+      font-size: 1.4rem;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    p { margin-bottom: 1rem; color: #d2d6dc; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .kpi-sub { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 1.25rem 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #1f232c;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    tr:last-child td { border-bottom: none; }
+    .fig-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .fig-title {
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .fig-title a { color: var(--gold); font-size: 0.88rem; text-decoration: none; }
+    embed {
+      width: 100%;
+      height: 460px;
+      border-radius: 4px;
+      background: #fff;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">Project Advanced Math &bull; Vrije Universiteit Brussel (VUB)</div>
+  <h1>Predicting Academy Award Best Picture Winners from Pre-Ceremony Nomination Signals</h1>
+  <p class="subtitle">
+    A comparative classification study using Leave-One-Year-Out Cross-Validated Logistic Regression and CART Decision Trees across 56 Oscar ceremonies (1970&ndash;2026).
+  </p>
+  <div class="btn-group">
+    <a class="btn btn-primary" href="https://github.com/mateibalsanu/oscar-best-picture-prediction" target="_blank">GitHub Repository</a>
+    <a class="btn btn-secondary" href="analysis.py" target="_blank">View Python Script</a>
+    <a class="btn btn-secondary" href="fig1_logistic_and_roc.pdf" target="_blank">Figure 1 (PDF)</a>
+    <a class="btn btn-secondary" href="fig2_decision_tree.pdf" target="_blank">Figure 2 (PDF)</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>1. Research Question &amp; Motivation</h2>
+    <p>
+      <strong>Research Question:</strong> <em>To what extent can strictly pre-ceremony Academy Award nomination signals&mdash;total nominations and nominations in key guild-aligned categories (Directing, Film Editing, Screenplay, and Acting)&mdash;predict which Best Picture nominee wins the Oscar?</em>
+    </p>
+    <p>
+      Because Academy voters cast Best Picture ballots after nominations are announced, a film's nomination footprint captures broad branch-level support across the Academy. Using historical Oscar records from 1970 through 2026 (56 ceremonies), we construct a leakage-free dataset of five pre-ceremony features per nominee and evaluate two contrasting classification frameworks under <strong>Leave-One-Year-Out Cross-Validation (LOYO-CV)</strong>.
+    </p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Logistic Regression Hit Rate</div>
+        <div class="kpi-value">55.4%</div>
+        <div class="kpi-sub">31 / 56 ceremonies predicted</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Logistic Regression AUC</div>
+        <div class="kpi-value">0.807</div>
+        <div class="kpi-sub">Out-of-sample LOYO-CV</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Decision Tree Hit Rate</div>
+        <div class="kpi-value">35.7%</div>
+        <div class="kpi-sub">20 / 56 ceremonies predicted</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Decision Tree AUC</div>
+        <div class="kpi-value">0.705</div>
+        <div class="kpi-sub">CART (Gini, max_depth = 3)</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Methodology &amp; Feature Engineering</h2>
+    <p>
+      From the Kaggle dataset <em>The Oscar Award, 1927&ndash;2026</em> (<code>full_data.csv</code>), we filter to modern-era ceremonies (1970&ndash;2026) and aggregate nomination records at the <code>(year, film)</code> level for every Best Picture nominee. To prevent temporal data leakage, every ceremony year <em>t</em> is predicted using models trained strictly on the remaining 55 ceremonies.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Definition</th>
+          <th>Standardized &beta;</th>
+          <th>Odds Ratio exp(&beta;)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>editing_nom</code></td>
+          <td>Binary indicator (1 if nominated for Best Film Editing)</td>
+          <td>+0.752</td>
+          <td><strong>2.121</strong></td>
+        </tr>
+        <tr>
+          <td><code>screenplay_nom</code></td>
+          <td>Binary indicator (1 if nominated for Original or Adapted Screenplay)</td>
+          <td>+0.716</td>
+          <td><strong>2.047</strong></td>
+        </tr>
+        <tr>
+          <td><code>total_noms</code></td>
+          <td>Total Oscar nominations received by the film in that ceremony</td>
+          <td>+0.570</td>
+          <td><strong>1.768</strong></td>
+        </tr>
+        <tr>
+          <td><code>director_nom</code></td>
+          <td>Binary indicator (1 if nominated for Best Directing)</td>
+          <td>+0.379</td>
+          <td><strong>1.460</strong></td>
+        </tr>
+        <tr>
+          <td><code>acting_noms</code></td>
+          <td>Count of Lead and Supporting Actor/Actress nominations</td>
+          <td>+0.207</td>
+          <td><strong>1.230</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Model Comparison &amp; Visual Findings</h2>
+    <p>
+      <strong>Logistic Regression</strong> (standardized features, L2 regularization) substantially outperforms the depth-constrained <strong>CART Decision Tree</strong> (Gini impurity, <code>max_depth=3</code>, <code>min_samples_leaf=8</code>) on both within-year winner selection (55.4% vs. 35.7%) and probability ranking (ROC-AUC 0.807 vs. 0.705). Because Best Picture competitions depend on continuous relative strength across 5&ndash;10 nominees per year, smooth log-odds scoring avoids the step-function ties inherent to shallow axis-aligned tree splits.
+    </p>
+
+    <div class="fig-box">
+      <div class="fig-title">
+        <span>Figure 1: Standardized Logistic Regression Weights &amp; LOYO-CV ROC Curves</span>
+        <a href="fig1_logistic_and_roc.pdf" target="_blank">Open Full PDF &nearr;</a>
+      </div>
+      <embed src="fig1_logistic_and_roc.pdf" type="application/pdf" />
+    </div>
+
+    <div class="fig-box">
+      <div class="fig-title">
+        <span>Figure 2: CART Decision Tree Structure (Gini Impurity, Max Depth = 3)</span>
+        <a href="fig2_decision_tree.pdf" target="_blank">Open Full PDF &nearr;</a>
+      </div>
+      <embed src="fig2_decision_tree.pdf" type="application/pdf" />
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Limitations &amp; Future Extensions</h2>
+    <p>
+      While pre-ceremony Academy nominations alone identify the Best Picture winner more than half the time across 56 years (compared to a ~16% random-choice baseline), nomination counts omit precursor guild wins (DGA, PGA, SAG, WGA) and preferential-ballot consensus dynamics introduced in 2009. Incorporating precursor award indicators and era-specific interaction terms represents a natural next step.
+    </p>
+  </section>
+</main>
+
+<footer>
+  Created by Matei Balsanu &bull; Vrije Universiteit Brussel (VUB) &bull; Data Source: Kaggle Oscar Awards Dataset (1927&ndash;2026)
+</footer>
+
+</body>
+</html>
